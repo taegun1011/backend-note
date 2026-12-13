@@ -38,3 +38,36 @@ VO: "값"을 표현하는 객체 → DTO와 다르게 로직이 있어도 자연
 	    }
 	  }
 	  ```
+
+- 테스트 변수로 '리터럴' vs 프로덕션 상수?
+	- 예시 코드: 테스트에서 '가입을 위한 최소 나이'를 어떻게 나타낼 것인가
+	- ```java
+	  public class Constants {
+		  public final static int MINIMUM_AGE_FOR_ENROLLMENT = 20;
+	  }
+	  
+	  @Test
+	  void some_test() {
+		  // given - 리터럴
+		  User u1 = User.withAge(19);
+		  
+		  // given - 상수
+		  User u2 = User.withAge(Constants.MINIMUM_AGE_ENROLLMENT - 1);
+		  
+		  // when & then
+		  assertThrows(
+			  () -> userService.addAll(List.of(u1, u2)),
+			  IllegalStateException.class
+		  )
+	  }
+	  ```
+	- '동일 값'을 보장해야 한다 → 리터럴
+	- **(권장)'동일 동작'을 보장해야 한다 → 상수**
+		- **왜? 경계값을 나타내기에 좋다**
+		- 이 점을 고려하면 e2e 테스트 클래스도 같은 프로젝트에 넣는 걸 고려..
+
+- 하나의 테스트 스위트에서만 사용할 클래스라면 테스트 클래스 내에 static inner 클래스로 작성하라
+
+- 테스트 클래스 타입 클래스 vs 인터페이스?
+	- 인터페이스로 추상화된 '기능'에 관심 → 인터페이스
+	- 구현 기술까지 관심 → 클래스
